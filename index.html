@@ -1,0 +1,239 @@
+আমার এই কোডগুলোকে পি ডব্লিউ এ ফাইল তৈরি করে দাও 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop App</title>
+<style>
+body { font-family: 'Poppins', sans-serif; margin:0; padding:0; background:#f0f4f8; color:#1e3a8a; }
+h3 { margin-top:0; color:#1e3a8a; }
+header { background: linear-gradient(90deg,#1e3a8a,#3b82f6); color:white; padding:18px; text-align:center; font-size:22px; font-weight:600; box-shadow:0 4px 12px rgba(0,0,0,0.2); border-bottom-left-radius:12px; border-bottom-right-radius:12px; }
+.tab { display:flex; justify-content:space-around; margin-top:10px; flex-wrap:wrap; }
+.tab-btn { flex:1; padding:12px 0; text-align:center; background:#e5e7eb; cursor:pointer; transition:all 0.3s; font-weight:500; border-radius:8px 8px 0 0; margin:2px;}
+.tab-btn.active { background:#1e3a8a; color:white; box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+.tab-btn:hover { background:#2563eb; color:white; }
+.container { padding:15px; }
+.card { background:white; padding:18px; margin-bottom:15px; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,0.1); transition:0.3s; }
+.card:hover { box-shadow:0 10px 25px rgba(0,0,0,0.15); }
+input, button { width:100%; padding:12px; margin:8px 0; border-radius:10px; border:1px solid #ccc; box-sizing:border-box; font-size:14px; }
+input:focus { border-color:#3b82f6; outline:none; box-shadow:0 0 6px rgba(59,130,246,0.3);}
+button { background:linear-gradient(90deg,#1e3a8a,#3b82f6); color:white; font-weight:600; transition:0.3s; border:none; }
+button:hover { background:linear-gradient(90deg,#2563eb,#3b82f6); }
+table { width:100%; border-collapse:collapse; margin-top:15px; border-radius:10px; overflow:hidden; }
+th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+th { background:#3b82f6; color:white; font-weight:600; }
+tr:nth-child(even) { background:#f9f9f9; }
+tr:hover { background:#dbeafe; cursor:pointer; }
+td button { padding:5px 10px; font-size:12px; border-radius:6px; }
+#customerPage { display:none; margin-top:20px; }
+@media(max-width:600px){ .tab {flex-direction:column;} .tab-btn {margin-bottom:4px;} }
+</style>
+</head>
+<body>
+
+<header>Shop App</header>
+
+<div class="tab">
+  <div class="tab-btn active" onclick="showTab('sales')">বিক্রি / Sales</div>
+  <div class="tab-btn" onclick="showTab('expense')">খরচ / Expense</div>
+  <div class="tab-btn" onclick="showTab('due')">বাকি / Due</div>
+  <div class="tab-btn" onclick="showTab('report')">রিপোর্ট / Report</div>
+</div>
+
+<div class="container">
+
+  <!-- Sales -->
+  <div class="card tab-content" id="sales">
+    <h3>বিক্রি যোগ করুন / Add Sales</h3>
+    <input id="item" placeholder="পণ্যের নাম / Item">
+    <input id="price" type="number" placeholder="মূল্য / Price">
+    <input id="saleDate" type="date" placeholder="তারিখ / Date">
+    <button onclick="addSale()">সেভ / Save</button>
+    <table>
+      <thead><tr><th>Item</th><th>Price</th><th>Date</th></tr></thead>
+      <tbody id="salesList"></tbody>
+    </table>
+  </div>
+
+  <!-- Expense -->
+  <div class="card tab-content" id="expense" style="display:none;">
+    <h3>খরচ যোগ করুন / Add Expense</h3>
+    <input id="expItem" placeholder="খরচের ধরণ / Type">
+    <input id="expAmount" type="number" placeholder="টাকা / Amount">
+    <input id="expDate" type="date" placeholder="তারিখ / Date">
+    <button onclick="addExpense()">সেভ / Save</button>
+    <table>
+      <thead><tr><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+      <tbody id="expList"></tbody>
+    </table>
+  </div>
+
+  <!-- Due -->
+  <div class="card tab-content" id="due" style="display:none;">
+    <h3>বাকি এন্ট্রি / Customer Due</h3>
+    <input id="dueName" placeholder="গ্রাহকের নাম / Name">
+    <input id="dueMobile" placeholder="মোবাইল নাম্বার / Mobile">
+    <input id="dueAmount" type="number" placeholder="বাকি টাকা / Due Amount">
+    <input id="dueDate" type="date" placeholder="তারিখ / Date">
+    <button onclick="addDue()">সেভ / Save</button>
+
+    <table>
+      <thead><tr><th>Name</th><th>Mobile</th><th>Due</th><th>Actions</th></tr></thead>
+      <tbody id="dueList"></tbody>
+    </table>
+
+    <!-- Customer Page -->
+    <div id="customerPage">
+      <h3 id="custTitle"></h3>
+      <p>মোবাইল: <span id="custMobile"></span></p>
+      <input id="custPay" type="number" placeholder="জমা দিন / Pay">
+      <input id="payDate" type="date" placeholder="তারিখ / Date">
+      <button onclick="payDue()">সেভ</button>
+      <table>
+        <thead><tr><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody id="custHistory"></tbody>
+      </table>
+      <p>মোট বাকি / Total Due: <span id="custTotalDue">0</span></p>
+      <button onclick="backHome()">Back</button>
+    </div>
+  </div>
+
+  <!-- Report -->
+  <div class="card tab-content" id="report" style="display:none;">
+    <h3>রিপোর্ট / Report</h3>
+    <p>মোট বিক্রি / Total Sales: <span id="totalSales">0</span></p>
+    <p>মোট খরচ / Total Expense: <span id="totalExpense">0</span></p>
+    <p>মোট বাকি / Total Due: <span id="totalDue">0</span></p>
+    <p><b>লাভ / Profit: <span id="profit">0</span></b></p>
+  </div>
+
+</div>
+
+<script>
+// Tabs
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(x=>x.style.display='none');
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Data
+let sales=[], expenses=[], dues={}, activeCustomer=null;
+if(localStorage.getItem('shopData')){
+  let data=JSON.parse(localStorage.getItem('shopData'));
+  sales = data.sales || [];
+  expenses = data.expenses || [];
+  dues = data.dues || {};
+}
+
+// Save
+function saveData(){ localStorage.setItem('shopData', JSON.stringify({sales, expenses, dues})); }
+
+// Render
+function render(){
+  document.getElementById('salesList').innerHTML = sales.map(x=>`<tr><td>${x.item}</td><td>${x.price}</td><td>${x.date}</td></tr>`).join('');
+  document.getElementById('expList').innerHTML = expenses.map(x=>`<tr><td>${x.item}</td><td>${x.amount}</td><td>${x.date}</td></tr>`).join('');
+  renderDueList();
+
+  let ts = sales.reduce((a,b)=>a+Number(b.price),0);
+  let te = expenses.reduce((a,b)=>a+Number(b.amount||b.price),0);
+  let td = Object.values(dues).flatMap(d=>d.records).reduce((a,b)=>a+b.amount,0);
+  document.getElementById('totalSales').innerText = ts;
+  document.getElementById('totalExpense').innerText = te;
+  document.getElementById('totalDue').innerText = td;
+  document.getElementById('profit').innerText = ts-te;
+
+  if(activeCustomer) loadCustomerHistory();
+  saveData();
+}
+
+// Sales
+function addSale(){ if(!item.value || !price.value) return alert("Item & Price দিন"); sales.push({item:item.value, price:price.value, date:saleDate.value}); item.value=''; price.value=''; saleDate.value=''; render(); }
+// Expense
+function addExpense(){ if(!expItem.value || !expAmount.value) return alert("Type & Amount দিন"); expenses.push({item:expItem.value, amount:Number(expAmount.value), date:expDate.value}); expItem.value=''; expAmount.value=''; expDate.value=''; render(); }
+
+// Due functions
+function renderDueList(){
+  document.getElementById('dueList').innerHTML = Object.keys(dues).map(name=>{
+    let total = dues[name].records.reduce((a,b)=>a+b.amount,0);
+    let mobile = dues[name].mobile || '';
+    return `<tr>
+      <td onclick="openCustomer('${name}')">${name}</td>
+      <td>${mobile}</td>
+      <td>${total}</td>
+      <td>
+        <button onclick="event.stopPropagation(); editCustomer('${name}')">Edit</button>
+        <button onclick="event.stopPropagation(); deleteCustomer('${name}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function addDue(){
+  let name = dueName.value.trim();
+  let mobile = dueMobile.value.trim();
+  let amount = Number(dueAmount.value);
+  let date = dueDate.value;
+  if(!name || !mobile || !amount) return alert("নাম, মোবাইল ও টাকা দিন");
+  if(!dues[name]) dues[name]={mobile:mobile, records:[]};
+  dues[name].mobile = mobile;
+  dues[name].records.push({type:"Due", amount:amount, date:date});
+  dueName.value=''; dueMobile.value=''; dueAmount.value=''; dueDate.value='';
+  render();
+}
+
+function openCustomer(name){
+  activeCustomer=name;
+  document.getElementById('customerPage').style.display='block';
+  document.getElementById('custTitle').innerText = name;
+  document.getElementById('custMobile').innerText = dues[name].mobile;
+  loadCustomerHistory();
+}
+
+function loadCustomerHistory(){
+  if(!activeCustomer) return;
+  let arr = dues[activeCustomer].records;
+  let total = arr.reduce((a,b)=>a+b.amount,0);
+  document.getElementById('custHistory').innerHTML = arr.map(x=>`<tr><td>${x.type}</td><td>${x.amount}</td><td>${x.date}</td></tr>`).join('');
+  document.getElementById('custTotalDue').innerText = total;
+}
+
+function payDue(){
+  let amt = Number(custPay.value);
+  let date = payDate.value;
+  if(!amt) return alert("টাকা দিন");
+  dues[activeCustomer].records.push({type:"Pay", amount:-amt, date:date});
+  custPay.value=''; payDate.value='';
+  loadCustomerHistory();
+  render();
+}
+
+function backHome(){ document.getElementById('customerPage').style.display='none'; activeCustomer=null; }
+
+function editCustomer(name){
+  let newName = prompt("নতুন নাম লিখুন:", name);
+  if(!newName) return;
+  newName=newName.trim();
+  let newMobile = prompt("নতুন মোবাইল নাম্বার লিখুন:", dues[name].mobile);
+  if(!newMobile) return;
+  newMobile=newMobile.trim();
+  if(newName!==name){ dues[newName] = {...dues[name]}; delete dues[name]; }
+  dues[newName].mobile = newMobile;
+  render();
+}
+
+function deleteCustomer(name){
+  if(confirm(`${name} কে মুছে ফেলতে চান?`)){
+    delete dues[name];
+    if(activeCustomer===name) backHome();
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
